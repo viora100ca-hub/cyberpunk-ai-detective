@@ -1,0 +1,1301 @@
+﻿<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:," />
+  <title>NUSA FIA // PROJECT: ECHO 단말기</title>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <style>
+    :root {
+      --bg: #07090f;
+      --panel: #0e1320;
+      --panel-2: #141b2e;
+      --border: #23304d;
+      --text: #e6edf8;
+      --muted: #8a99b8;
+      --cyan: #00f0ff;
+      --amber: #ffb800;
+      --crimson: #ff3355;
+      --emerald: #19e68c;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 15% 10%, rgba(0, 240, 255, 0.08), transparent 40%),
+        radial-gradient(circle at 85% 0%, rgba(255, 51, 85, 0.08), transparent 35%),
+        var(--bg);
+      color: var(--text);
+      font-family: "Segoe UI", "Malgun Gothic", sans-serif;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      border-bottom: 1px solid var(--border);
+      background: rgba(10, 14, 24, 0.92);
+      padding: 14px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      padding: 4px 8px;
+      border: 1px solid var(--cyan);
+      color: var(--cyan);
+      border-radius: 4px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 18px;
+      letter-spacing: 0.04em;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .auth-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .user-pill {
+      font-size: 12px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: var(--panel-2);
+      border: 1px solid rgba(25, 230, 140, 0.45);
+      color: var(--emerald);
+    }
+
+    select, input, button {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 12px;
+      font-size: 13px;
+    }
+
+    button {
+      cursor: pointer;
+      font-weight: 600;
+      transition: 0.15s ease;
+    }
+
+    button.primary {
+      background: rgba(0, 240, 255, 0.14);
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    button.primary:hover:not(:disabled) {
+      background: rgba(0, 240, 255, 0.24);
+    }
+
+    button.danger {
+      background: rgba(255, 51, 85, 0.14);
+      border-color: var(--crimson);
+      color: var(--crimson);
+    }
+
+    button.danger:hover:not(:disabled) {
+      background: rgba(255, 51, 85, 0.25);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    main {
+      flex: 1;
+      max-width: 1200px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 20px 24px;
+      display: grid;
+      grid-template-columns: 1.65fr 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 880px) {
+      main { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .briefing-box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--amber);
+      border-radius: 8px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .briefing-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .briefing-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .briefing-body {
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--muted);
+    }
+
+    .briefing-intel-wrap {
+      padding-top: 6px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .briefing-intel-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--amber);
+      margin-bottom: 4px;
+    }
+
+    .briefing-intel-list {
+      margin: 0;
+      padding-left: 16px;
+      color: var(--text);
+      font-size: 12.5px;
+      line-height: 1.55;
+    }
+
+    .briefing-meta {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 8px;
+      padding-top: 4px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 12px;
+    }
+
+    .briefing-kv {
+      color: var(--muted);
+    }
+
+    .briefing-kv strong {
+      color: var(--cyan);
+      display: block;
+      font-size: 11px;
+      margin-bottom: 2px;
+    }
+
+    .chat-log {
+      flex: 1;
+      min-height: 330px;
+      max-height: 500px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-right: 4px;
+    }
+
+    .msg {
+      padding: 11px 14px;
+      border-radius: 8px;
+      font-size: 14px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+    }
+
+    .msg.detective {
+      background: rgba(0, 240, 255, 0.1);
+      border: 1px solid rgba(0, 240, 255, 0.35);
+      align-self: flex-end;
+      max-width: 85%;
+    }
+
+    .msg.suspect {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      align-self: flex-start;
+      max-width: 88%;
+    }
+
+    .msg.system {
+      background: rgba(255, 184, 0, 0.08);
+      border: 1px dashed rgba(255, 184, 0, 0.45);
+      color: var(--amber);
+      font-size: 12.5px;
+      align-self: stretch;
+    }
+
+    .msg-role {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      margin-bottom: 4px;
+      color: var(--cyan);
+    }
+
+    .msg.suspect .msg-role {
+      color: var(--amber);
+    }
+
+    .confession-box, .verdict-box {
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 13.5px;
+      line-height: 1.5;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .confession-box {
+      background: rgba(25, 230, 140, 0.1);
+      border: 1px solid var(--emerald);
+    }
+
+    .confession-box strong {
+      color: var(--emerald);
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .verdict-box {
+      background: rgba(0, 240, 255, 0.06);
+      border: 1px solid var(--cyan);
+    }
+
+    .verdict-box.lost-mode {
+      background: rgba(255, 51, 85, 0.08);
+      border-color: var(--crimson);
+    }
+
+    .verdict-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--cyan);
+    }
+
+    .verdict-box.lost-mode .verdict-title {
+      color: var(--crimson);
+    }
+
+    .verdict-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .verdict-result {
+      background: var(--panel-2);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 12.5px;
+      color: var(--text);
+    }
+
+    .quick-prompts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .quick-btn {
+      font-size: 11.5px;
+      padding: 5px 9px;
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--muted);
+    }
+
+    .quick-btn:hover:not(:disabled) {
+      color: var(--text);
+      border-color: var(--cyan);
+    }
+
+    .composer {
+      display: flex;
+      gap: 8px;
+    }
+
+    .composer input {
+      flex: 1;
+    }
+
+    .resume-row {
+      display: flex;
+      gap: 6px;
+    }
+
+    .resume-row input {
+      flex: 1;
+      min-width: 0;
+      font-size: 12px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .mini-btn {
+      font-size: 11px;
+      padding: 4px 8px;
+    }
+
+    .session-list, .clue-list, .note-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 150px;
+      overflow-y: auto;
+    }
+
+    .session-item {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 10px;
+      cursor: pointer;
+      transition: 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .session-item:hover {
+      border-color: var(--cyan);
+    }
+
+    .session-item.active-item {
+      border-color: var(--cyan);
+      background: rgba(0, 240, 255, 0.08);
+    }
+
+    .session-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .session-sub {
+      font-size: 11px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .stat-box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-val {
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .bar-wrap {
+      background: #090d16;
+      border-radius: 999px;
+      height: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .bar-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, var(--crimson), var(--amber), var(--cyan));
+      transition: width 0.25s ease;
+    }
+
+    .clue-item {
+      background: var(--panel-2);
+      border: 1px solid rgba(0, 240, 255, 0.3);
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 13px;
+    }
+
+    .note-item {
+      background: var(--panel-2);
+      border: 1px dashed rgba(255, 184, 0, 0.35);
+      border-radius: 6px;
+      padding: 7px 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .empty-hint {
+      color: var(--muted);
+      font-size: 12.5px;
+    }
+
+    .status-won { color: var(--emerald); }
+    .status-lost { color: var(--crimson); }
+    .status-active { color: var(--cyan); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="badge">NUSA FIA // ISOLATION LINK</span>
+      <h1>PROJECT: ECHO — 심문 단말기</h1>
+    </div>
+    <div class="controls">
+      <input id="apiBase" type="text" value="http://127.0.0.1:8000" style="width: 185px;" title="백엔드 URL" />
+      <select id="scenarioSelect">
+        <option value="project-echo">project-echo (2079 배드랜즈 구 아라사카 벙커)</option>
+        <option value="nightcity-ice-01">nightcity-ice-01 (퍼시피카 중계 노드 &amp; BD)</option>
+      </select>
+      <button id="newSessionBtn" class="primary" disabled>새 심문 시작</button>
+      <div class="auth-bar">
+        <div id="googleBtnWrap"></div>
+        <span id="userBadge" class="user-pill" style="display: none;"></span>
+        <button id="logoutBtn" class="mini-btn" type="button" style="display: none;">로그아웃</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="card">
+      <div id="briefingBox" class="briefing-box">
+        <div class="briefing-top">
+          <div id="briefingTitle" class="briefing-title">작전 브리핑 로딩 중...</div>
+          <button id="toggleBriefingBtn" class="mini-btn" type="button">접기</button>
+        </div>
+        <div id="briefingContent" style="display: flex; flex-direction: column; gap: 8px;">
+          <div id="briefingSetting" class="briefing-body">
+            시나리오 기본 정보를 불러오고 있습니다.
+          </div>
+          <div class="briefing-intel-wrap">
+            <div class="briefing-intel-label">사전 확보 첩보 (INITIAL INTEL — 추궁 포인트)</div>
+            <ul id="briefingIntelList" class="briefing-intel-list"></ul>
+          </div>
+          <div class="briefing-meta">
+            <div class="briefing-kv">
+              <strong>심문 대상 (TARGET)</strong>
+              <span id="briefingTarget">-</span>
+            </div>
+            <div class="briefing-kv">
+              <strong>FIA 임무 목적</strong>
+              <span id="briefingGoal">정체 규명 · 사건 원인 파악 · 방어 논리 붕괴</span>
+            </div>
+            <div class="briefing-kv">
+              <strong>작전 조건</strong>
+              <span id="briefingSpec">-</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="chatLog" class="chat-log"></div>
+
+      <div id="confessionBox" class="confession-box" style="display: none;">
+        <strong>핵심 자백 확보 (CONFESSION LOG)</strong>
+        <div id="confessionText"></div>
+      </div>
+
+      <div id="verdictBox" class="verdict-box" style="display: none;">
+        <div id="verdictHeading" class="verdict-title">최종 판정 (FINAL VERDICT)</div>
+        <div id="verdictDesc" class="briefing-body">심문 종료 후 FIA 최종 조치를 선택하세요.</div>
+        <div id="verdictActions" class="verdict-actions"></div>
+        <div id="verdictResult" class="verdict-result" style="display: none;"></div>
+      </div>
+
+      <div class="quick-prompts">
+        <button class="quick-btn" data-q="FIA에서 나왔다. 신경망 기억 추출 백업 로그(#NB-79)에 남은 흔적을 설명해 봐." disabled>백업 로그 추궁</button>
+        <button class="quick-btn" data-q="격리 서버에서 블랙월 서브넷 패킷 잔재(BW-04)가 잡혔어. 외부 침입이나 로그 AI와 얽혔지?" disabled>블랙월 패킷 추궁</button>
+        <button class="quick-btn" data-q="직원들이 사라진 뒤에도 동기화 루프가 돈 이유와 네 정체를 말해." disabled>의식/정체 추궁</button>
+      </div>
+
+      <form id="chatForm" class="composer">
+        <input id="msgInput" type="text" placeholder="구글 로그인 후 심문 질문을 입력하세요..." autocomplete="off" disabled />
+        <button id="sendBtn" class="primary" type="submit" disabled>전송</button>
+      </form>
+    </section>
+
+    <aside class="card">
+      <div class="stat-grid">
+        <div class="stat-box">
+          <div class="stat-label">심문 상태</div>
+          <div id="statusVal" class="stat-val status-active">AUTH REQUIRED</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">남은 턴</div>
+          <div id="turnsVal" class="stat-val">-</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">방어력 (DEFENSE)</div>
+          <div id="defenseVal" class="stat-val">-</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">이번 턴 변동</div>
+          <div id="deltaVal" class="stat-val">-</div>
+        </div>
+      </div>
+
+      <div>
+        <div class="stat-label" style="margin-bottom: 6px;">방어 논리 게이지</div>
+        <div class="bar-wrap">
+          <div id="defenseBar" class="bar-fill" style="width: 0%;"></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="stat-label" style="margin-bottom: 8px;">확보된 핵심 단서 (DISCOVERED CLUES)</div>
+        <ul id="clueList" class="clue-list">
+          <li class="empty-hint">아직 확보된 핵심 단서가 없습니다.</li>
+        </ul>
+      </div>
+
+      <div>
+        <div class="stat-label" style="margin-bottom: 8px;">사소한 기록 (FIELD NOTES)</div>
+        <ul id="noteList" class="note-list">
+          <li class="empty-hint">기록된 사소한 정황이 없습니다.</li>
+        </ul>
+      </div>
+
+      <div>
+        <div class="section-head">
+          <div class="stat-label" style="margin: 0;">내 세션 목록 (MY SESSIONS)</div>
+          <button id="refreshSessionsBtn" class="mini-btn" type="button" disabled>목록 새로고침</button>
+        </div>
+        <ul id="sessionList" class="session-list">
+          <li class="empty-hint">구글 로그인 시 내 기록이 표시됩니다.</li>
+        </ul>
+      </div>
+
+      <div class="resume-row">
+        <input id="sessionIdInput" type="text" placeholder="직접 입력할 Session ID..." disabled />
+        <button id="loadSessionBtn" type="button" disabled>세션 조회</button>
+      </div>
+
+      <div class="stat-label" id="sessionMeta">SESSION: 없음</div>
+    </aside>
+  </main>
+
+  <script>
+    const TOKEN_STORAGE_KEY = "project_echo_google_id_token";
+
+    const state = {
+      idToken: null,
+      user: null,
+      sessionId: null,
+      maxDefense: 100,
+      status: "standby",
+      suspectName: "ECHO-7",
+      sessions: [],
+      briefingCollapsed: false,
+      verdict: null,
+    };
+
+    const el = {
+      apiBase: document.getElementById("apiBase"),
+      scenarioSelect: document.getElementById("scenarioSelect"),
+      newSessionBtn: document.getElementById("newSessionBtn"),
+      googleBtnWrap: document.getElementById("googleBtnWrap"),
+      userBadge: document.getElementById("userBadge"),
+      logoutBtn: document.getElementById("logoutBtn"),
+      briefingTitle: document.getElementById("briefingTitle"),
+      toggleBriefingBtn: document.getElementById("toggleBriefingBtn"),
+      briefingContent: document.getElementById("briefingContent"),
+      briefingSetting: document.getElementById("briefingSetting"),
+      briefingIntelList: document.getElementById("briefingIntelList"),
+      briefingTarget: document.getElementById("briefingTarget"),
+      briefingGoal: document.getElementById("briefingGoal"),
+      briefingSpec: document.getElementById("briefingSpec"),
+      chatLog: document.getElementById("chatLog"),
+      confessionBox: document.getElementById("confessionBox"),
+      confessionText: document.getElementById("confessionText"),
+      verdictBox: document.getElementById("verdictBox"),
+      verdictHeading: document.getElementById("verdictHeading"),
+      verdictDesc: document.getElementById("verdictDesc"),
+      verdictActions: document.getElementById("verdictActions"),
+      verdictResult: document.getElementById("verdictResult"),
+      msgInput: document.getElementById("msgInput"),
+      sendBtn: document.getElementById("sendBtn"),
+      chatForm: document.getElementById("chatForm"),
+      statusVal: document.getElementById("statusVal"),
+      turnsVal: document.getElementById("turnsVal"),
+      defenseVal: document.getElementById("defenseVal"),
+      deltaVal: document.getElementById("deltaVal"),
+      defenseBar: document.getElementById("defenseBar"),
+      clueList: document.getElementById("clueList"),
+      noteList: document.getElementById("noteList"),
+      refreshSessionsBtn: document.getElementById("refreshSessionsBtn"),
+      sessionList: document.getElementById("sessionList"),
+      sessionIdInput: document.getElementById("sessionIdInput"),
+      loadSessionBtn: document.getElementById("loadSessionBtn"),
+      sessionMeta: document.getElementById("sessionMeta"),
+    };
+
+    function getBaseUrl() {
+      return el.apiBase.value.trim().replace(/\/+$/, "");
+    }
+
+    function authHeaders(extra = {}) {
+      const headers = { ...extra };
+      if (state.idToken) {
+        headers["Authorization"] = "Bearer " + state.idToken;
+      }
+      return headers;
+    }
+
+    function decodeJwtPayload(token) {
+      try {
+        const part = token.split(".")[1];
+        const b64 = part.replace(/-/g, "+").replace(/_/g, "/");
+        const jsonStr = decodeURIComponent(
+          atob(b64).split("").map((c) => "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2)).join("")
+        );
+        return JSON.parse(jsonStr);
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function userLastSessionKey() {
+      const sub = state.user && state.user.sub ? state.user.sub : "anon";
+      return "project_echo_last_session_" + sub;
+    }
+
+    function setAuthState(token) {
+      state.idToken = token || null;
+      if (token) {
+        const payload = decodeJwtPayload(token);
+        state.user = payload ? { sub: payload.sub, email: payload.email || "", name: payload.name || "" } : { sub: "user" };
+        try { localStorage.setItem(TOKEN_STORAGE_KEY, token); } catch (_) {}
+        el.userBadge.style.display = "inline-block";
+        el.userBadge.textContent = state.user.name || state.user.email || "로그인됨";
+        el.logoutBtn.style.display = "inline-block";
+        el.googleBtnWrap.style.display = "none";
+        el.newSessionBtn.disabled = false;
+        el.refreshSessionsBtn.disabled = false;
+        el.sessionIdInput.disabled = false;
+        el.loadSessionBtn.disabled = false;
+        el.msgInput.placeholder = "심문 질문을 입력하세요...";
+        if (state.status === "standby") {
+          el.statusVal.textContent = "READY";
+        }
+      } else {
+        state.user = null;
+        state.sessionId = null;
+        state.sessions = [];
+        try { localStorage.removeItem(TOKEN_STORAGE_KEY); } catch (_) {}
+        el.userBadge.style.display = "none";
+        el.logoutBtn.style.display = "none";
+        el.googleBtnWrap.style.display = "inline-block";
+        el.newSessionBtn.disabled = true;
+        el.refreshSessionsBtn.disabled = true;
+        el.sessionIdInput.disabled = true;
+        el.sessionIdInput.value = "";
+        el.loadSessionBtn.disabled = true;
+        el.msgInput.disabled = true;
+        el.sendBtn.disabled = true;
+        el.msgInput.placeholder = "구글 로그인 후 심문 질문을 입력하세요...";
+        el.sessionMeta.textContent = "SESSION: 없음";
+        renderSessionList([]);
+        renderStats({ status: "standby", turns_left: "-", defense: "-", discovered_clues: [], minor_notes: [], verdict: null });
+        el.statusVal.textContent = "AUTH REQUIRED";
+      }
+    }
+
+    function setBriefingCollapsed(collapsed) {
+      state.briefingCollapsed = collapsed;
+      el.briefingContent.style.display = collapsed ? "none" : "flex";
+      el.toggleBriefingBtn.textContent = collapsed ? "브리핑 보기" : "접기";
+    }
+
+    function renderBriefing(info) {
+      if (!info) return;
+      const targetName = (info.suspect && info.suspect.name) || info.suspect_name || "TARGET";
+      const targetRole = (info.suspect && info.suspect.role) || "";
+      const settingText = info.setting || info.scenario_setting || "";
+      const titleText = info.title || info.scenario_title || info.id || "작전 브리핑";
+      const maxTurns = info.max_turns ?? 14;
+      const initDef = info.initial_defense ?? 100;
+
+      state.maxDefense = initDef;
+      state.suspectName = targetName;
+
+      el.briefingTitle.textContent = "[브리핑] " + titleText;
+      el.briefingSetting.textContent = settingText;
+      el.briefingTarget.textContent = targetRole ? targetName + " (" + targetRole + ")" : targetName;
+      el.briefingSpec.textContent = "초기 방어력 " + initDef + " · 최대 " + maxTurns + "턴";
+
+      el.briefingIntelList.innerHTML = "";
+      for (const item of (info.intel || [])) {
+        const li = document.createElement("li");
+        li.textContent = item;
+        el.briefingIntelList.appendChild(li);
+      }
+    }
+
+    async function loadScenarioBriefing(scenarioId) {
+      const baseUrl = getBaseUrl();
+      try {
+        const res = await fetch(baseUrl + "/scenarios/" + encodeURIComponent(scenarioId));
+        if (!res.ok) {
+          throw new Error("브리핑 조회 실패 (" + res.status + ")");
+        }
+        const info = await res.json();
+        renderBriefing(info);
+        return info;
+      } catch (err) {
+        el.briefingTitle.textContent = "[브리핑] 연결 확인 필요";
+        el.briefingSetting.textContent = "백엔드 서버(" + baseUrl + ") 연결 상태를 확인하세요.";
+        appendMessage("system", "Failed to fetch (" + baseUrl + "): 백엔드 서버(uvicorn)가 실행 중인지 확인하세요.");
+        return null;
+      }
+    }
+
+    function renderVerdictPanel(status, verdict) {
+      state.verdict = verdict || null;
+      el.verdictActions.innerHTML = "";
+
+      if (status !== "won" && status !== "lost") {
+        el.verdictBox.style.display = "none";
+        el.verdictResult.style.display = "none";
+        return;
+      }
+
+      el.verdictBox.style.display = "flex";
+      el.verdictBox.className = status === "lost" ? "verdict-box lost-mode" : "verdict-box";
+
+      if (status === "won") {
+        el.verdictHeading.textContent = "자백 확보 완료 — FIA 최종 판정 선택";
+        el.verdictDesc.textContent = "핵심 진실이 확보되었습니다. 대상 코어를 소거할지 영구 격리할지 결정하세요.";
+        const choices = [
+          { id: "purge", label: "소거 프로토콜 (PURGE)", cls: "danger" },
+          { id: "isolation", label: "영구 격리 이관 (PERMANENT ISOLATION)", cls: "primary" },
+        ];
+        for (const c of choices) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = c.cls;
+          btn.textContent = c.label;
+          btn.disabled = Boolean(verdict);
+          btn.addEventListener("click", () => submitVerdict(c.id));
+          el.verdictActions.appendChild(btn);
+        }
+      } else {
+        el.verdictHeading.textContent = "심문 제한 종료 / 보안 잠금 — 비상 조치 선택";
+        el.verdictDesc.textContent = "제한 턴이 종료되었습니다. 서브넷 포트를 봉쇄하거나 비상 소거를 지시하세요.";
+        const choices = [
+          { id: "lockdown", label: "강제 포트 봉쇄 (HARD LOCKDOWN)", cls: "primary" },
+          { id: "emergency_wipe", label: "비상 소거 지시 (EMERGENCY WIPE)", cls: "danger" },
+        ];
+        for (const c of choices) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = c.cls;
+          btn.textContent = c.label;
+          btn.disabled = Boolean(verdict);
+          btn.addEventListener("click", () => submitVerdict(c.id));
+          el.verdictActions.appendChild(btn);
+        }
+      }
+
+      if (verdict && verdict.title) {
+        el.verdictResult.style.display = "block";
+        el.verdictResult.textContent = "[확정 판정] " + verdict.title + " — " + (verdict.summary || "");
+      } else {
+        el.verdictResult.style.display = "none";
+      }
+    }
+
+    async function submitVerdict(decision) {
+      if (!state.sessionId || !state.idToken) return;
+      const baseUrl = getBaseUrl();
+      el.verdictActions.querySelectorAll("button").forEach((b) => { b.disabled = true; });
+
+      try {
+        const res = await fetch(baseUrl + "/sessions/" + encodeURIComponent(state.sessionId) + "/verdict", {
+          method: "POST",
+          headers: authHeaders({ "Content-Type": "application/json" }),
+          body: JSON.stringify({ decision }),
+        });
+        if (!res.ok) {
+          const errText = await res.text();
+          throw new Error("최종 판정 저장 실패 (" + res.status + "): " + errText);
+        }
+        const data = await res.json();
+        renderVerdictPanel(data.status, data.verdict);
+        appendMessage("system", "최종 판정 기록됨: " + data.verdict.title + " — " + data.verdict.summary);
+        await fetchSessionsList();
+      } catch (err) {
+        appendMessage("system", err.message);
+        renderVerdictPanel(state.status, state.verdict);
+      }
+    }
+
+    function renderNotes(notes) {
+      el.noteList.innerHTML = "";
+      const list = notes || [];
+      if (list.length === 0) {
+        const li = document.createElement("li");
+        li.className = "empty-hint";
+        li.textContent = "기록된 사소한 정황이 없습니다.";
+        el.noteList.appendChild(li);
+        return;
+      }
+      for (const note of list) {
+        const li = document.createElement("li");
+        li.className = "note-item";
+        li.textContent = "• " + note;
+        el.noteList.appendChild(li);
+      }
+    }
+
+    function renderSessionList(sessions) {
+      state.sessions = sessions || [];
+      el.sessionList.innerHTML = "";
+
+      if (!state.idToken) {
+        const li = document.createElement("li");
+        li.className = "empty-hint";
+        li.textContent = "구글 로그인 시 내 기록이 표시됩니다.";
+        el.sessionList.appendChild(li);
+        return;
+      }
+
+      if (state.sessions.length === 0) {
+        const li = document.createElement("li");
+        li.className = "empty-hint";
+        li.textContent = "저장된 내 세션이 없습니다.";
+        el.sessionList.appendChild(li);
+        return;
+      }
+
+      for (const s of state.sessions) {
+        const li = document.createElement("li");
+        li.className = "session-item" + (s.session_id === state.sessionId ? " active-item" : "");
+
+        const top = document.createElement("div");
+        top.className = "session-top";
+
+        const idSpan = document.createElement("span");
+        idSpan.textContent = (s.scenario_id || "session") + " · " + String(s.session_id).slice(0, 8);
+
+        const stSpan = document.createElement("span");
+        const st = (s.status || "active").toLowerCase();
+        stSpan.textContent = st.toUpperCase();
+        stSpan.className = st === "won" ? "status-won" : st === "lost" ? "status-lost" : "status-active";
+
+        top.appendChild(idSpan);
+        top.appendChild(stSpan);
+
+        const sub = document.createElement("div");
+        sub.className = "session-sub";
+        sub.textContent = "DEF " + (s.defense ?? "-") + " | 턴 " + (s.turns_left ?? "-") + " | 단서 " + (s.clues_count ?? 0);
+
+        li.appendChild(top);
+        li.appendChild(sub);
+        li.addEventListener("click", () => loadExistingSession(s.session_id, false));
+        el.sessionList.appendChild(li);
+      }
+    }
+
+    async function fetchSessionsList() {
+      if (!state.idToken) return;
+      const baseUrl = getBaseUrl();
+      try {
+        const res = await fetch(baseUrl + "/sessions?limit=20", {
+          headers: authHeaders(),
+        });
+        if (res.status === 401) {
+          setAuthState(null);
+          appendMessage("system", "구글 세션이 만료되었습니다. 다시 로그인해 주세요.");
+          return;
+        }
+        if (!res.ok) return;
+        const data = await res.json();
+        renderSessionList(data.sessions || []);
+      } catch (_) {}
+    }
+
+    function setActiveSessionId(id) {
+      state.sessionId = id;
+      el.sessionIdInput.value = id || "";
+      el.sessionMeta.textContent = id ? "SESSION: " + id : "SESSION: 없음";
+      if (id && state.user) {
+        try { localStorage.setItem(userLastSessionKey(), id); } catch (_) {}
+      }
+      renderSessionList(state.sessions);
+    }
+
+    function appendMessage(role, text) {
+      const div = document.createElement("div");
+      div.className = "msg " + role;
+      if (role !== "system") {
+        const roleLabel = document.createElement("div");
+        roleLabel.className = "msg-role";
+        roleLabel.textContent = role === "detective" ? "FIA 조사관 (YOU)" : state.suspectName;
+        div.appendChild(roleLabel);
+      }
+      const body = document.createElement("span");
+      body.textContent = text;
+      div.appendChild(body);
+      el.chatLog.appendChild(div);
+      el.chatLog.scrollTop = el.chatLog.scrollHeight;
+    }
+
+    function renderStats(payload) {
+      const status = payload.status || "standby";
+      const turnsLeft = payload.turns_left;
+      const defense = payload.defense;
+      const defenseDelta = payload.defense_delta;
+      const discoveredClues = payload.discovered_clues || [];
+
+      state.status = status;
+      el.statusVal.textContent = status.toUpperCase();
+      el.statusVal.className = "stat-val " + (status === "won" ? "status-won" : status === "lost" ? "status-lost" : "status-active");
+
+      el.turnsVal.textContent = turnsLeft !== undefined && turnsLeft !== null ? String(turnsLeft) : "-";
+      el.defenseVal.textContent = defense !== undefined && defense !== null ? String(defense) : "-";
+      el.deltaVal.textContent = defenseDelta !== undefined && defenseDelta !== null
+        ? (defenseDelta > 0 ? "+" + defenseDelta : String(defenseDelta))
+        : "-";
+
+      const pct = Math.max(0, Math.min(100, ((defense || 0) / (state.maxDefense || 100)) * 100));
+      el.defenseBar.style.width = pct + "%";
+
+      el.clueList.innerHTML = "";
+      if (discoveredClues.length === 0) {
+        const li = document.createElement("li");
+        li.className = "empty-hint";
+        li.textContent = "아직 확보된 핵심 단서가 없습니다.";
+        el.clueList.appendChild(li);
+      } else {
+        for (const clue of discoveredClues) {
+          const li = document.createElement("li");
+          li.className = "clue-item";
+          li.textContent = clue.title || clue.id;
+          el.clueList.appendChild(li);
+        }
+      }
+
+      renderNotes(payload.minor_notes || []);
+      renderVerdictPanel(status, payload.verdict || null);
+
+      const active = Boolean(state.idToken) && status === "active";
+      el.msgInput.disabled = !active;
+      el.sendBtn.disabled = !active;
+      document.querySelectorAll(".quick-btn").forEach((btn) => {
+        btn.disabled = !active;
+      });
+    }
+
+    async function startNewSession() {
+      if (!state.idToken) {
+        appendMessage("system", "먼저 구글 계정으로 로그인해 주세요.");
+        return;
+      }
+      const baseUrl = getBaseUrl();
+      const scenarioId = el.scenarioSelect.value;
+      el.newSessionBtn.disabled = true;
+      el.confessionBox.style.display = "none";
+      el.chatLog.innerHTML = "";
+      setBriefingCollapsed(false);
+
+      try {
+        await loadScenarioBriefing(scenarioId);
+
+        const res = await fetch(baseUrl + "/sessions", {
+          method: "POST",
+          headers: authHeaders({ "Content-Type": "application/json" }),
+          body: JSON.stringify({ scenario_id: scenarioId }),
+        });
+        if (!res.ok) {
+          const errText = await res.text();
+          throw new Error("세션 생성 실패 (" + res.status + "): " + errText);
+        }
+
+        const data = await res.json();
+        setActiveSessionId(data.session_id);
+        renderStats(data);
+        appendMessage("system", "격리 채널 연결 완료 (" + data.scenario_id + "). " + state.suspectName + " 심문을 시작합니다.");
+        await fetchSessionsList();
+        el.msgInput.focus();
+      } catch (err) {
+        appendMessage("system", err.message);
+      } finally {
+        el.newSessionBtn.disabled = false;
+      }
+    }
+
+    async function loadExistingSession(targetSessionId, silentIfMissing = false) {
+      if (!state.idToken) return;
+      const id = (targetSessionId || "").trim();
+      if (!id) return;
+      const baseUrl = getBaseUrl();
+      el.loadSessionBtn.disabled = true;
+
+      try {
+        const res = await fetch(baseUrl + "/sessions/" + encodeURIComponent(id), {
+          headers: authHeaders(),
+        });
+        if (!res.ok) {
+          if (silentIfMissing) return;
+          const errText = await res.text();
+          throw new Error("세션 조회 실패 (" + res.status + "): " + errText);
+        }
+
+        const data = await res.json();
+        state.maxDefense = data.initial_defense || 100;
+        state.suspectName = data.suspect_name || "ECHO-7";
+        if (data.scenario_id) {
+          el.scenarioSelect.value = data.scenario_id;
+          await loadScenarioBriefing(data.scenario_id);
+        }
+
+        setActiveSessionId(data.session_id);
+        el.chatLog.innerHTML = "";
+        appendMessage("system", "저장된 세션 복원 완료 (" + data.session_id + ").");
+
+        for (const m of (data.messages || [])) {
+          const role = m.role === "detective" ? "detective" : "suspect";
+          appendMessage(role, m.content || "");
+        }
+
+        if (data.confession) {
+          el.confessionText.textContent = data.confession;
+          el.confessionBox.style.display = "block";
+        } else {
+          el.confessionBox.style.display = "none";
+        }
+
+        renderStats(data);
+      } catch (err) {
+        appendMessage("system", err.message);
+      } finally {
+        el.loadSessionBtn.disabled = false;
+      }
+    }
+
+    async function sendQuestion(message) {
+      if (!state.sessionId || !state.idToken || !message.trim()) return;
+      const baseUrl = getBaseUrl();
+      el.msgInput.disabled = true;
+      el.sendBtn.disabled = true;
+
+      appendMessage("detective", message);
+
+      try {
+        const res = await fetch(baseUrl + "/sessions/" + encodeURIComponent(state.sessionId) + "/chat", {
+          method: "POST",
+          headers: authHeaders({ "Content-Type": "application/json" }),
+          body: JSON.stringify({ message: message }),
+        });
+        if (!res.ok) {
+          const errText = await res.text();
+          throw new Error("전송 실패 (" + res.status + "): " + errText);
+        }
+
+        const data = await res.json();
+        appendMessage("suspect", data.reply);
+
+        if (data.newly_found_clues && data.newly_found_clues.length > 0) {
+          const titles = data.newly_found_clues.map((c) => c.title).join(", ");
+          appendMessage("system", "핵심 단서 포착: " + titles + " (방어력 " + data.defense_delta + ")");
+        }
+
+        if (data.confession) {
+          el.confessionText.textContent = data.confession;
+          el.confessionBox.style.display = "block";
+        }
+
+        renderStats(data);
+        await fetchSessionsList();
+
+        if (data.status === "active") {
+          el.msgInput.value = "";
+          el.msgInput.focus();
+        }
+      } catch (err) {
+        appendMessage("system", err.message);
+        if (state.status === "active") {
+          el.msgInput.disabled = false;
+          el.sendBtn.disabled = false;
+        }
+      }
+    }
+
+    async function onGoogleCredential(response) {
+      if (!response || !response.credential) return;
+      setAuthState(response.credential);
+      el.chatLog.innerHTML = "";
+      el.confessionBox.style.display = "none";
+      appendMessage("system", "구글 계정(" + (state.user.email || state.user.name || "인증됨") + ")으로 연결되었습니다.");
+      await fetchSessionsList();
+      try {
+        const savedId = localStorage.getItem(userLastSessionKey());
+        if (savedId) {
+          el.sessionIdInput.value = savedId;
+          await loadExistingSession(savedId, true);
+        }
+      } catch (_) {}
+    }
+
+    async function initGoogleSignIn() {
+      const baseUrl = getBaseUrl();
+      let clientId = "";
+      try {
+        const res = await fetch(baseUrl + "/auth/config");
+        if (res.ok) {
+          const cfg = await res.json();
+          if (cfg.configured && cfg.google_client_id) {
+            clientId = cfg.google_client_id;
+          }
+        }
+      } catch (_) {}
+
+      const waitGsi = () => new Promise((resolve) => {
+        if (window.google && window.google.accounts && window.google.accounts.id) {
+          resolve(true);
+          return;
+        }
+        let tries = 0;
+        const timer = setInterval(() => {
+          tries += 1;
+          if (window.google && window.google.accounts && window.google.accounts.id) {
+            clearInterval(timer);
+            resolve(true);
+          } else if (tries > 50) {
+            clearInterval(timer);
+            resolve(false);
+          }
+        }, 100);
+      });
+
+      const ready = await waitGsi();
+      if (!ready || !clientId) {
+        appendMessage("system", "구글 로그인 초기화 대기 중: 백엔드 .env의 GOOGLE_CLIENT_ID 설정 및 Google Cloud Console 원본 등록을 확인하세요.");
+        return;
+      }
+
+      window.google.accounts.id.initialize({
+        client_id: clientId,
+        callback: onGoogleCredential,
+      });
+      window.google.accounts.id.renderButton(el.googleBtnWrap, {
+        theme: "outline",
+        size: "medium",
+        text: "signin_with",
+      });
+    }
+
+    el.logoutBtn.addEventListener("click", () => {
+      if (window.google && window.google.accounts && window.google.accounts.id) {
+        window.google.accounts.id.disableAutoSelect();
+      }
+      setAuthState(null);
+      el.chatLog.innerHTML = "";
+      el.confessionBox.style.display = "none";
+      appendMessage("system", "로그아웃되었습니다. 다른 구글 계정으로 로그인하면 해당 계정의 기록만 불러옵니다.");
+    });
+
+    el.scenarioSelect.addEventListener("change", () => {
+      loadScenarioBriefing(el.scenarioSelect.value);
+    });
+
+    el.toggleBriefingBtn.addEventListener("click", () => {
+      setBriefingCollapsed(!state.briefingCollapsed);
+    });
+
+    el.newSessionBtn.addEventListener("click", startNewSession);
+    el.refreshSessionsBtn.addEventListener("click", fetchSessionsList);
+    el.loadSessionBtn.addEventListener("click", () => loadExistingSession(el.sessionIdInput.value, false));
+
+    el.chatForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      sendQuestion(el.msgInput.value);
+    });
+
+    document.querySelectorAll(".quick-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (!btn.disabled) {
+          sendQuestion(btn.getAttribute("data-q"));
+        }
+      });
+    });
+
+    setAuthState(null);
+
+    (async () => {
+      await loadScenarioBriefing(el.scenarioSelect.value);
+      await initGoogleSignIn();
+      try {
+        const savedToken = localStorage.getItem(TOKEN_STORAGE_KEY);
+        if (savedToken) {
+          await onGoogleCredential({ credential: savedToken });
+        }
+      } catch (_) {}
+    })();
+  </script>
+</body>
+</html>
